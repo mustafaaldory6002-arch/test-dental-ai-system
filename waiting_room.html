@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>شاشة غرفة الانتظار - عيادة الأسنان</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background-color: #0f172a;
+            color: #fff;
+            margin: 0;
+            padding: 40px;
+            text-align: center;
+        }
+        h1 {
+            color: #38bdf8;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: #1e293b;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px auto;
+            width: 65%;
+            max-width: 900px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        .current {
+            border: 3px solid #22c55e;
+        }
+        .current h2 {
+            color: #22c55e;
+            font-size: 2.2em;
+            margin: 10px 0;
+        }
+        .queue-list {
+            text-align: right;
+            width: 65%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .queue-item {
+            background: #334155;
+            padding: 15px 18px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.15em;
+        }
+        .wait-badge {
+            color: #fbbf24;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+        .status-msg {
+            color: #94a3b8;
+            font-size: 0.95em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🦷 شاشة انتظار عيادة الأسنان الذكية</h1>
+
+    <div class="card current">
+        <h3>المريض داخل العيادة حالياً (Current Patient)</h3>
+        <h2 id="curr-name">جاري التحميل...</h2>
+        <p>الإجراء الطبي: <span id="curr-proc">---</span> | المدة التقديرية: <span id="curr-dur">---</span></p>
+    </div>
+
+    <div class="queue-list">
+        <h3>قائمة الانتظار (Upcoming Queue)</h3>
+        <div id="queue-box">جاري تحميل قائمة الانتظار...</div>
+        <div id="sync-status" class="status-msg"></div>
+    </div>
+
+    <script>
+        const API_BASE = "http://127.0.0.1:8000";
+
+        async function updateWaitingRoom() {
+            const statusEl = document.getElementById("sync-status");
+            try {
+                const response = await fetch(`${API_BASE}/admin/appointments`);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                const appointments = data.appointments || [];
+
+                const currentPatient = appointments.find(a => a.status === "in_chair");
+                const queue = appointments.filter(a => a.status === "waiting");
+
+                // تحديث المريض الحالي
+                const currNameEl = document.getElementById("curr-name");
+                const currProcEl = document.getElementById("curr-proc");
+                const currDurEl = document.getElementById("curr-dur");
+
+                if (currentPatient) {
+                    currNameEl.innerText = currentPatient.full_name;
+                    currProcEl.innerText = currentPatient.service;
+                    currDurEl.innerText = `${currentPatient.estimated_duration} دقيقة`;
+                } else {
+                    currNameEl.innerText = "لا يوجد مريض حالياً";
+                    currProcEl.innerText = "---";
+                    currDurEl.innerText = "---";
+                }
+
+                // تحديث قائمة الانتظار وحساب وقت الانتظار التقديري
+                const queueBox = document.getElementById("queue-box");
+                queueBox.innerHTML = "";
+
+                if (queue.length === 0) {
+                    queueBox.innerHTML = "<p style='text-align:center; color:#94a3b8;'>لا توجد مواعيد في الانتظار حالياً.</p>";
+                } else {
+                    let estimatedWait = currentPatient ? Number(currentPatient.estimated_duration || 20) : 0;
+
+                    queue.forEach((item, index) => {
+                        const waitLabel = estimatedWait === 0 ? "الدور التالي تقريباً" : `انتظار تقديري: ~${estimatedWait} دقيقة`;
+                        queueBox.innerHTML += `
+                            <div class="queue-item">
+                                <span><b>#${index + 1} - ${item.full_name}</b> (${item.service})</span>
+                                <span class="wait-badge">${waitLabel}</span>
+                            </div>
+                        `;
+                        estimatedWait += Number(item.estimated_duration || 20);
+                    });
+                }
+
+                const now = new Date().toLocaleTimeString("ar-IQ", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit"
+                });
+                statusEl.innerText = `متصل بـ main2.py — آخر تحديث: ${now}`;
+            } catch (error) {
+                console.error("خطأ في تحديث البيانات:", error);
+                statusEl.innerText = "تعذر الاتصال بالسيرفر (http://127.0.0.1:8000). تأكد من تشغيل main2.py.";
+            }
+        }
+
+        // تحديث الشاشة تلقائياً كل 3 ثوانٍ
+        setInterval(updateWaitingRoom, 3000);
+        updateWaitingRoom();
+    </script>
+</body>
+</html>

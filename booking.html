@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز موعد — عيادة الأسنان الذكية</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --teal: #0d9488;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .section-title {
+      margin: 20px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.05rem;
+      color: var(--primary-dark);
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quick-none-btn {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+
+    .calendar-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: var(--soft);
+      margin-bottom: 16px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .cal-nav-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-day-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .cal-cell {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 9px 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cal-cell:hover:not(.disabled) {
+      border-color: var(--primary);
+      background: #e0f2fe;
+    }
+
+    .cal-cell.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cal-cell.disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .cal-cell.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .slot-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 6px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .slot-btn:hover:not(.booked) {
+      border-color: var(--primary);
+      background: #e0f2fe;
+    }
+
+    .slot-btn.selected {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    .slot-btn.booked {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .alert-box {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+
+    .ok-box {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1 id="clinicTitle">🦷 عيادة الأسنان الذكية — نموذج حجز موعد</h1>
+      <p class="subtitle">اختر اليوم المناسب من أيام دوام العيادة والوقت المتاح لتأكيد حجزك مباشرة.</p>
+
+      <div id="closedClinicBanner" class="alert-box" style="display:none; margin-top:12px;">
+        الحجز الإلكتروني متوقف حالياً لهذه العيادة. يرجى التواصل مع العيادة مباشرة.
+      </div>
+
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <div class="section-title">أولاً: البيانات الشخصية</div>
+        <div class="two-col">
+          <div>
+            <label for="fullName">الاسم الكامل *</label>
+            <input type="text" id="fullName" required placeholder="مثال: أحمد محمود" />
+          </div>
+          <div>
+            <label for="phone">رقم الهاتف *</label>
+            <input type="tel" id="phone" required placeholder="مثال: 07701234567" />
+          </div>
+        </div>
+
+        <div class="section-title">ثانياً: التاريخ المرضي والخدمة</div>
+        <div class="two-col">
+          <div>
+            <label for="visitedBefore">هل قمت بزيارة طبيب أسنان من قبل؟</label>
+            <select id="visitedBefore">
+              <option value="لا">لا</option>
+              <option value="نعم">نعم</option>
+            </select>
+          </div>
+          <div>
+            <label for="service">الخدمة المطلوبة اليوم *</label>
+            <select id="service">
+              <option value="فحص عام">فحص عام</option>
+              <option value="تنظيف الأسنان">تنظيف الأسنان</option>
+              <option value="حشو أسنان">حشو أسنان</option>
+              <option value="علاج عصب">علاج عصب</option>
+              <option value="خلع أسنان">خلع أسنان</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="prevVisitReason">سبب أو تفاصيل الزيارة السابقة وأي مشاكل واجهتك أثناء العلاج</label>
+        <input type="text" id="prevVisitReason" placeholder="اكتب 'لا يوجد' إن لم تكن تذكر أو لم تزر طبيباً من قبل" value="لا يوجد" />
+
+        <label>
+          هل تعاني من أمراض مزمنة أو تتناول أدوية حالياً؟
+          <button type="button" class="quick-none-btn" onclick="setQuickValue('medicalNotes', 'لا يوجد')">لا يوجد</button>
+        </label>
+        <input type="text" id="medicalNotes" placeholder="مثال: ضغط الدم، سكري، أو لا يوجد" value="لا يوجد" />
+
+        <label>
+          هل تعاني من أي نوع من الحساسية (أدوية، بنسلين، مخدر، وغيرها)؟
+          <button type="button" class="quick-none-btn" onclick="setQuickValue('allergies', 'لا يوجد')">لا يوجد</button>
+        </label>
+        <input type="text" id="allergies" placeholder="مثال: حساسية بنسلين، أو لا يوجد" value="لا يوجد" />
+
+        <div class="section-title">ثالثاً: اختيار اليوم والوقت</div>
+        <div class="calendar-box">
+          <div class="cal-header">
+            <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">▶ الشهر السابق</button>
+            <strong id="calMonthLabel"></strong>
+            <button type="button" class="cal-nav-btn" onclick="changeMonth(1)">الشهر التالي ◀</button>
+          </div>
+          <div class="cal-grid" id="calendarGrid"></div>
+          <div id="hoursInfo" class="muted" style="margin-top:10px;"></div>
+        </div>
+
+        <label>الأوقات المتاحة لليوم المختار (<span id="selectedDateLabel" class="muted">لم يُختر يوم بعد</span>)</label>
+        <div id="slotsGrid" class="slots-grid">
+          <div class="muted">اختر يوماً من التقويم لعرض الأوقات.</div>
+        </div>
+
+        <div id="conflictAlert" class="alert-box" style="display:none;">
+          ⚠️ هذا الوقت محجوز مسبقاً من قِبل مريض آخر — يرجى اختيار وقت آخر متاح.
+        </div>
+
+        <div id="formMessage" style="display:none;"></div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">✅ تأكيد وإرسال الحجز</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    const urlParams = new URLSearchParams(window.location.search);
+    const clinicId = (urlParams.get("clinic") || "default_clinic").trim();
+
+    const DAY_NAMES = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
+    const MONTH_NAMES = [
+      "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+      "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+    ];
+
+    let openDays = [0, 1, 2, 3, 4, 5];
+    let openingTime = "16:00";
+    let closingTime = "21:00";
+    let bookedTimes = [];
+
+    const now = new Date();
+    let viewYear = now.getFullYear();
+    let viewMonth = now.getMonth();
+    let selectedDateStr = null;
+    let selectedTimeStr = null;
+
+    function setQuickValue(id, val) {
+      document.getElementById(id).value = val;
+    }
+
+    function toClinicDayIndex(jsDay) {
+      return (jsDay + 1) % 7;
+    }
+
+    function formatYMD(y, m, d) {
+      const mm = String(m + 1).padStart(2, "0");
+      const dd = String(d).padStart(2, "0");
+      return `${y}-${mm}-${dd}`;
+    }
+
+    function getTodayYMD() {
+      return formatYMD(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    async function initBookingSettings() {
+      try {
+        const res = await fetch(
+          `${API_BASE}/admin/settings?clinic_id=${encodeURIComponent(clinicId)}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data.subscription && data.subscription.clinic_name) {
+            document.getElementById("clinicTitle").textContent =
+              `🦷 ${data.subscription.clinic_name} — نموذج حجز موعد`;
+          }
+          if (data.subscription && data.subscription.is_expired) {
+            document.getElementById("closedClinicBanner").style.display = "block";
+            document.getElementById("submitBtn").disabled = true;
+          }
+          const wh = data.working_hours || {};
+          if (Array.isArray(wh.open_days)) openDays = wh.open_days;
+          if (wh.opening_time) openingTime = wh.opening_time;
+          if (wh.closing_time) closingTime = wh.closing_time;
+
+          if (Array.isArray(data.procedures) && data.procedures.length > 0) {
+            const sel = document.getElementById("service");
+            sel.innerHTML = data.procedures
+              .map(p => `<option value="${p.service_name}">${p.service_name}</option>`)
+              .join("");
+          }
+        }
+      } catch (_) {}
+
+      document.getElementById("hoursInfo").textContent =
+        `ساعات عمل العيادة: من ${openingTime} إلى ${closingTime} — الأيام المفعّلة متاحة للاختيار والأيام المغلقة معطّلة.`;
+      renderCalendar();
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      } else if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendarGrid");
+      document.getElementById("calMonthLabel").textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+
+      const firstDayJs = new Date(viewYear, viewMonth, 1).getDay();
+      const startOffset = toClinicDayIndex(firstDayJs);
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const todayYMD = getTodayYMD();
+
+      let html = DAY_NAMES.map(name => `<div class="cal-day-name">${name}</div>`).join("");
+
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="cal-cell empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = formatYMD(viewYear, viewMonth, d);
+        const dayObj = new Date(viewYear, viewMonth, d);
+        const clinicDay = toClinicDayIndex(dayObj.getDay());
+        const isPast = ymd < todayYMD;
+        const isOpenDay = openDays.includes(clinicDay);
+        const isDisabled = isPast || !isOpenDay;
+        const isSelected = selectedDateStr === ymd;
+
+        html += `
+          <button
+            type="button"
+            class="cal-cell ${isDisabled ? "disabled" : ""} ${isSelected ? "selected" : ""}"
+            ${isDisabled ? "disabled" : `onclick="selectDate('${ymd}')"`}
+          >${d}</button>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    async function selectDate(ymd) {
+      selectedDateStr = ymd;
+      selectedTimeStr = null;
+      document.getElementById("conflictAlert").style.display = "none";
+      document.getElementById("selectedDateLabel").textContent = ymd;
+      renderCalendar();
+
+      const slotsGrid = document.getElementById("slotsGrid");
+      slotsGrid.innerHTML = `<div class="muted">جاري تحميل الأوقات المتاحة...</div>`;
+
+      try {
+        const res = await fetch(
+          `${API_BASE}/booking/availability?clinic_id=${encodeURIComponent(clinicId)}&date=${encodeURIComponent(ymd)}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          openingTime = data.opening_time || openingTime;
+          closingTime = data.closing_time || closingTime;
+          bookedTimes = Array.isArray(data.booked_times) ? data.booked_times : [];
+        }
+      } catch (_) {
+        bookedTimes = [];
+      }
+
+      renderTimeSlots();
+    }
+
+    function timeToMinutes(t) {
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(mins) {
+      const h = String(Math.floor(mins / 60)).padStart(2, "0");
+      const m = String(mins % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function renderTimeSlots() {
+      const slotsGrid = document.getElementById("slotsGrid");
+      const startM = timeToMinutes(openingTime);
+      const endM = timeToMinutes(closingTime);
+      const step = 30;
+
+      const slots = [];
+      for (let m = startM; m + step <= endM; m += step) {
+        slots.push(minutesToTime(m));
+      }
+
+      if (slots.length === 0) {
+        slotsGrid.innerHTML = `<div class="muted">لا توجد فترات زمنية متاحة ضمن هذه الساعات.</div>`;
+        return;
+      }
+
+      slotsGrid.innerHTML = slots.map(slot => {
+        const isBooked = bookedTimes.includes(slot);
+        const isSelected = selectedTimeStr === slot;
+        return `
+          <button
+            type="button"
+            class="slot-btn ${isBooked ? "booked" : ""} ${isSelected ? "selected" : ""}"
+            onclick="selectTimeSlot('${slot}', ${isBooked})"
+          >
+            ${slot}${isBooked ? "<br><small>محجوز</small>" : ""}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectTimeSlot(slot, isBooked) {
+      const alertEl = document.getElementById("conflictAlert");
+      if (isBooked) {
+        selectedTimeStr = null;
+        renderTimeSlots();
+        alertEl.style.display = "block";
+        return;
+      }
+      alertEl.style.display = "none";
+      selectedTimeStr = slot;
+      renderTimeSlots();
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const msgBox = document.getElementById("formMessage");
+      const alertEl = document.getElementById("conflictAlert");
+      msgBox.style.display = "none";
+
+      if (!selectedDateStr || !selectedTimeStr) {
+        msgBox.className = "alert-box";
+        msgBox.style.display = "block";
+        msgBox.textContent = "يرجى اختيار يوم من التقويم ووقت متاح من القائمة.";
+        return;
+      }
+
+      if (bookedTimes.includes(selectedTimeStr)) {
+        alertEl.style.display = "block";
+        return;
+      }
+
+      const payload = {
+        clinic_id: clinicId,
+        full_name: document.getElementById("fullName").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        visited_before: document.getElementById("visitedBefore").value,
+        prev_visit_reason: document.getElementById("prevVisitReason").value.trim() || "لا يوجد",
+        service: document.getElementById("service").value,
+        medical_notes: document.getElementById("medicalNotes").value.trim() || "لا يوجد",
+        allergies: document.getElementById("allergies").value.trim() || "لا يوجد",
+        appointment_date: `${selectedDateStr} ${selectedTimeStr}`
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/patient-intake`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.status === 409) {
+          bookedTimes.push(selectedTimeStr);
+          selectedTimeStr = null;
+          renderTimeSlots();
+          alertEl.style.display = "block";
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(data.detail || "تعذر إرسال الحجز");
+        }
+
+        msgBox.className = "ok-box";
+        msgBox.style.display = "block";
+        msgBox.textContent = `✅ تم تأكيد حجزك بنجاح ليوم ${selectedDateStr} الساعة ${selectedTimeStr}.`;
+        document.getElementById("bookingForm").reset();
+        setQuickValue("prevVisitReason", "لا يوجد");
+        setQuickValue("medicalNotes", "لا يوجد");
+        setQuickValue("allergies", "لا يوجد");
+        await selectDate(selectedDateStr);
+      } catch (err) {
+        msgBox.className = "alert-box";
+        msgBox.style.display = "block";
+        msgBox.textContent = `❌ ${err.message}`;
+      }
+    }
+
+    initBookingSettings();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الطبيب السريرية الشاملة</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --teal: #0d9488;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .sub-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .top-mgmt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1020px) {
+      .top-mgmt-grid,
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .days-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .day-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--soft);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .day-chip input {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .seq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .seq-item {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .seq-item.active {
+      border-color: var(--primary);
+      background: #e0f2fe;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .b-chair { background: #bae6fd; color: #0369a1; }
+    .b-wait { background: #fef3c7; color: #92400e; }
+    .b-done { background: #dcfce7; color: #166534; }
+    .b-rem { background: #e0e7ff; color: #3730a3; }
+
+    .alert-box {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .warn-box {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .ok-box {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #86efac;
+      border-radius: 9px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="time"],
+    input[type="date"],
+    input[type="datetime-local"],
+    input[type="file"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .xray-preview {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      background: var(--soft);
+      margin-bottom: 12px;
+    }
+
+    .xray-preview img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      display: none;
+      margin: 0 auto;
+    }
+
+    .out-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      line-height: 1.65;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .out-box ul {
+      margin: 4px 0 0;
+      padding-right: 18px;
+    }
+
+    .session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .session-item {
+      border: 1px solid var(--border);
+      background: var(--soft);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .disclaimer {
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 8px;
+    }
+
+    .feedback-msg {
+      margin-top: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* شاشة القفل عند انتهاء الفترة التجريبية */
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .lock-card {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <!-- شاشة القفل عند انتهاء الأسبوع التجريبي المجاني -->
+  <div id="subscriptionLockModal" class="lock-overlay">
+    <div class="lock-card">
+      <h2 style="margin:0 0 8px; color:var(--danger);">🔒 انتهت الفترة التجريبية المجانية</h2>
+      <p class="muted" style="margin:0 0 14px;">
+        انتهت فترة التجربة المجانية (7 أيام) للعيادة (<strong id="lockClinicId"></strong>).
+        لإعادة فتح النظام والاستمرار باستقبال الحجوزات وإدارة المرضى، يرجى إدخال رمز التفعيل بعد الاشتراك.
+      </p>
+      <label for="licenseKeyInput">رمز التفعيل (License Key)</label>
+      <input type="text" id="licenseKeyInput" placeholder="أدخل رمز التفعيل هنا" />
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="activateLicense()">
+        🔓 تفعيل الاشتراك وفتح النظام
+      </button>
+      <div id="licenseFeedback" class="feedback-msg"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>🩺 اللوحة السريرية الشاملة</h1>
+        <p>إدارة العيادة المعزولة • الدوام والتذكير التلقائي • إضافة مريض سريع • خطة العلاج والجلسات</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a id="bookingLinkBtn" class="btn btn-teal" href="booking.html" target="_blank">🔗 رابط حجز العيادة</a>
+        <button class="btn btn-secondary" onclick="loadPatients()">↻ تحديث المرضى</button>
+        <button class="btn btn-primary" onclick="runAllClinicalTools()">⚡ تحديث الخطة والأدوية</button>
+      </div>
+    </header>
+
+    <div class="sub-banner">
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <strong>معرّف العيادة:</strong>
+        <input
+          type="text"
+          id="clinicIdInput"
+          style="width:180px; margin:0; padding:6px 10px;"
+          value="default_clinic"
+        />
+        <button class="btn btn-secondary" style="padding:6px 12px;" onclick="switchClinic()">تبديل العيادة</button>
+      </div>
+      <div id="subscriptionStatusText" class="muted">جاري فحص حالة الاشتراك...</div>
+    </div>
+
+    <div class="top-mgmt-grid">
+      <section class="card" style="margin-bottom:0;">
+        <h2>🗓️ أيام وساعات العمل والتذكير التلقائي</h2>
+        <label>أيام العمل المفتوحة في الأسبوع</label>
+        <div class="days-grid" id="openDaysContainer">
+          <label class="day-chip"><input type="checkbox" value="0" /> السبت</label>
+          <label class="day-chip"><input type="checkbox" value="1" /> الأحد</label>
+          <label class="day-chip"><input type="checkbox" value="2" /> الاثنين</label>
+          <label class="day-chip"><input type="checkbox" value="3" /> الثلاثاء</label>
+          <label class="day-chip"><input type="checkbox" value="4" /> الأربعاء</label>
+          <label class="day-chip"><input type="checkbox" value="5" /> الخميس</label>
+          <label class="day-chip"><input type="checkbox" value="6" /> الجمعة</label>
+        </div>
+        <div class="two-col">
+          <div>
+            <label for="openingTime">ساعة فتح العيادة</label>
+            <input type="time" id="openingTime" value="16:00" />
+          </div>
+          <div>
+            <label for="closingTime">ساعة إغلاق العيادة</label>
+            <input type="time" id="closingTime" value="21:00" />
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <label for="reminderHoursBefore">تذكير تلقائي قبل الموعد (ساعات)</label>
+            <input type="number" id="reminderHoursBefore" min="1" max="168" value="24" />
+          </div>
+          <div>
+            <label for="autoReminderEnabled">وضع التذكير التلقائي</label>
+            <select id="autoReminderEnabled">
+              <option value="true">مفعّل تلقائياً (بدون تدخل الطبيب)</option>
+              <option value="false">متوقف مؤقتاً</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveClinicSchedule()">💾 حفظ الإعدادات</button>
+        <div id="scheduleFeedback" class="feedback-msg"></div>
+      </section>
+
+      <section class="card" style="margin-bottom:0;">
+        <h2>➕ إضافة مريض يدوياً (سريع)</h2>
+        <form id="quickAddForm" onsubmit="submitManualPatient(event)">
+          <div class="two-col">
+            <div>
+              <label for="manName">الاسم الكامل *</label>
+              <input type="text" id="manName" required placeholder="مثال: علي حسين" />
+            </div>
+            <div>
+              <label for="manPhone">رقم الهاتف *</label>
+              <input type="text" id="manPhone" required placeholder="مثال: 07700000000" />
+            </div>
+          </div>
+          <div class="two-col">
+            <div>
+              <label for="manService">الخدمة المطلوبة *</label>
+              <select id="manService">
+                <option value="فحص عام">فحص عام</option>
+                <option value="تنظيف الأسنان">تنظيف الأسنان</option>
+                <option value="حشو أسنان">حشو أسنان</option>
+                <option value="علاج عصب">علاج عصب</option>
+                <option value="خلع أسنان">خلع أسنان</option>
+              </select>
+            </div>
+            <div>
+              <label for="manDate">اليوم *</label>
+              <input type="date" id="manDate" required />
+            </div>
+          </div>
+          <div class="two-col">
+            <div>
+              <label for="manTime">الوقت *</label>
+              <input type="time" id="manTime" required value="16:30" />
+            </div>
+            <div>
+              <label for="manAllergy">الحساسية (اختياري)</label>
+              <input type="text" id="manAllergy" placeholder="لا يوجد" />
+            </div>
+          </div>
+          <div>
+            <label for="manMedical">أمراض مزمنة / ملاحظات (اختياري)</label>
+            <input type="text" id="manMedical" placeholder="لا يوجد" />
+          </div>
+          <button type="submit" class="btn btn-teal">+ إضافة المريض إلى الجدول</button>
+          <div id="manualFeedback" class="feedback-msg"></div>
+        </form>
+      </section>
+    </div>
+
+    <div class="main-grid">
+      <div>
+        <section class="card">
+          <h2>1️⃣ تسلسل المرضى والتذكير التلقائي</h2>
+          <div id="sequenceList" class="seq-list">
+            <div class="muted">جاري تحميل تسلسل المرضى...</div>
+          </div>
+          <div id="connStatus" class="muted" style="margin-top:8px;"></div>
+        </section>
+
+        <section class="card">
+          <h2>2️⃣ الأمراض المزمنة والحساسية</h2>
+          <div id="medicalAlertsBox">
+            <div class="muted">اختر مريضاً من التسلسل لعرض الحساسية والأمراض المزمنة.</div>
+          </div>
+          <label for="overrideAllergy">تعديل / تأكيد الحساسية للجلسة الحالية</label>
+          <input type="text" id="overrideAllergy" placeholder="مثال: حساسية بنسلين أو لا يوجد" />
+          <label for="overrideChronic">تعديل / تأكيد الأمراض المزمنة والملاحظات</label>
+          <input type="text" id="overrideChronic" placeholder="مثال: ضغط، سكري، أو لا يوجد" />
+        </section>
+
+        <section class="card">
+          <h2>3️⃣ الأشعة</h2>
+          <label for="xrayFile">صورة الأشعة (معاينة محلية)</label>
+          <input type="file" id="xrayFile" accept="image/*" onchange="previewXray(event)" />
+          <div class="xray-preview">
+            <img id="xrayImg" alt="صورة الأشعة" />
+            <div id="xrayEmpty" class="muted">لم يتم اختيار صورة أشعة</div>
+          </div>
+          <label for="xrayFindings">ملاحظات الأشعة</label>
+          <textarea id="xrayFindings" placeholder="اكتب وصف أو ملاحظات الأشعة..."></textarea>
+        </section>
+      </div>
+
+      <div>
+        <section class="card">
+          <h2>
+            <span>4️⃣ خطة العلاج وسجل الجلسات المتعددة</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="buildTreatmentPlan()">توليد خطوات</button>
+              <button class="btn btn-primary" onclick="saveCarePlanToDb()">💾 حفظ خطة العلاج</button>
+            </div>
+          </h2>
+          <label for="caseService">التشخيص أو الإجراء الرئيسي</label>
+          <input type="text" id="caseService" placeholder="مثال: علاج عصب، حشوة، قلع، تنظيف..." />
+          <label for="planNotes">ملاحظات وخطة العلاج للمريض</label>
+          <textarea id="planNotes" placeholder="خطوات العلاج، عدد الجلسات المتوقعة، أو الأولويات..."></textarea>
+          <div id="treatmentPlanOutput" class="out-box muted">
+            سيتم عرض خطوات الخطة وحفظها تلقائياً في ملف المريض.
+          </div>
+          <div id="carePlanFeedback" class="feedback-msg"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+          <h3 style="margin:0 0 10px; font-size:1rem;">📅 سجل الجلسات المتعددة للمريض</h3>
+          <div id="patientSessionsList" class="session-list">
+            <div class="muted">اختر مريضاً لعرض سجل جلساته.</div>
+          </div>
+          <div class="two-col">
+            <div>
+              <label for="nextSessionDate">موعد الجلسة القادمة</label>
+              <input type="datetime-local" id="nextSessionDate" />
+            </div>
+            <div>
+              <label for="nextSessionProc">إجراء الجلسة القادمة</label>
+              <input type="text" id="nextSessionProc" placeholder="مثال: حشو قناة الجذر - الجلسة 2" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-teal" onclick="addNextSession()">+ إضافة جلسة جديدة للمريض</button>
+          <div id="sessionFeedback" class="feedback-msg"></div>
+        </section>
+
+        <section class="card">
+          <h2>
+            <span>5️⃣ الأدوية</span>
+            <button class="btn btn-teal" onclick="buildMedications()">إعداد الإرشادات الدوائية</button>
+          </h2>
+          <label for="medSymptoms">الأعراض أو الغرض الدوائي</label>
+          <input type="text" id="medSymptoms" placeholder="مثال: ألم، تورم، التهاب لثوي، أو متابعة..." />
+          <div id="medicationsOutput" class="out-box muted">
+            اضغط "إعداد الإرشادات الدوائية" أو "تحديث الخطة والأدوية" لعرض الإرشادات.
+          </div>
+          <div class="disclaimer">
+            تنويه: هذه الأدوات مساعدة لتنظيم العمل السريري ولا تغني عن التقييم المباشر وقرار الطبيب المعالج.
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentClinicId = (urlParams.get("clinic") || "default_clinic").trim();
+    document.getElementById("clinicIdInput").value = currentClinicId;
+
+    let patients = [];
+    let selectedPatientId = null;
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    document.getElementById("manDate").value = todayStr;
+
+    function updateBookingLink() {
+      document.getElementById("bookingLinkBtn").href =
+        `booking.html?clinic=${encodeURIComponent(currentClinicId)}`;
+    }
+
+    function applySubscriptionUI(sub) {
+      const statusEl = document.getElementById("subscriptionStatusText");
+      const lockModal = document.getElementById("subscriptionLockModal");
+      document.getElementById("lockClinicId").textContent = currentClinicId;
+
+      if (!sub) return;
+      if (sub.is_subscribed) {
+        statusEl.style.color = "var(--ok)";
+        statusEl.textContent = "✅ الاشتراك مفعّل بالكامل";
+        lockModal.style.display = "none";
+      } else if (sub.is_expired) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "❌ انتهت الفترة التجريبية المجانية — النظام مقفل لحين التفعيل";
+        lockModal.style.display = "flex";
+      } else {
+        statusEl.style.color = "var(--warn)";
+        statusEl.textContent = `⏳ فترة تجريبية مجانية (7 أيام): متبقي ${sub.days_left} يوم`;
+        lockModal.style.display = "none";
+      }
+    }
+
+    async function activateLicense() {
+      const key = document.getElementById("licenseKeyInput").value.trim();
+      const fb = document.getElementById("licenseFeedback");
+      if (!key) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = "يرجى إدخال رمز التفعيل.";
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/admin/activate-subscription`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clinic_id: currentClinicId,
+            license_key: key
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "فشل التفعيل");
+        fb.style.color = "var(--ok)";
+        fb.textContent = data.message || "تم التفعيل بنجاح.";
+        applySubscriptionUI(data.subscription);
+        await loadClinicSettings();
+        await loadPatients();
+      } catch (err) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = `❌ ${err.message}`;
+      }
+    }
+
+    async function switchClinic() {
+      const val = document.getElementById("clinicIdInput").value.trim();
+      if (!val) return;
+      currentClinicId = val;
+      updateBookingLink();
+      selectedPatientId = null;
+      await loadClinicSettings();
+      await loadPatients();
+    }
+
+    function isNone(val) {
+      if (!val) return true;
+      const s = String(val).trim().toLowerCase();
+      return ["", "لا", "لا يوجد", "none", "no", "-"].includes(s);
+    }
+
+    function statusBadge(status) {
+      if (status === "in_chair") return `<span class="badge b-chair">على الكرسي</span>`;
+      if (status === "completed") return `<span class="badge b-done">مكتمل</span>`;
+      return `<span class="badge b-wait">في الانتظار</span>`;
+    }
+
+    function reminderBadge(rStatus) {
+      if (rStatus === "sent" || rStatus === "auto_dispatched") {
+        return `<span class="badge b-rem">تذكير تلقائي ✔</span>`;
+      }
+      if (rStatus === "failed") {
+        return `<span class="badge" style="background:#fee2e2;color:#991b1b;">فشل التذكير</span>`;
+      }
+      return `<span class="badge" style="background:#f1f5f9;color:#475569;">بانتظار التذكير</span>`;
+    }
+
+    async function loadClinicSettings() {
+      try {
+        const res = await fetch(
+          `${API_BASE}/admin/settings?clinic_id=${encodeURIComponent(currentClinicId)}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        applySubscriptionUI(data.subscription);
+
+        const wh = data.working_hours || {};
+        if (wh.opening_time) document.getElementById("openingTime").value = wh.opening_time;
+        if (wh.closing_time) document.getElementById("closingTime").value = wh.closing_time;
+        if (wh.reminder_hours_before) {
+          document.getElementById("reminderHoursBefore").value = wh.reminder_hours_before;
+        }
+        document.getElementById("autoReminderEnabled").value =
+          wh.auto_reminder_enabled === false ? "false" : "true";
+
+        const openDays = Array.isArray(wh.open_days) ? wh.open_days : [0, 1, 2, 3, 4, 5];
+        document.querySelectorAll("#openDaysContainer input[type='checkbox']").forEach(cb => {
+          cb.checked = openDays.includes(Number(cb.value));
+        });
+
+        if (Array.isArray(data.procedures) && data.procedures.length > 0) {
+          const selectEl = document.getElementById("manService");
+          selectEl.innerHTML = data.procedures
+            .map(p => `<option value="${p.service_name}">${p.service_name}</option>`)
+            .join("");
+        }
+      } catch (_) {}
+    }
+
+    async function saveClinicSchedule() {
+      const fb = document.getElementById("scheduleFeedback");
+      const opening_time = document.getElementById("openingTime").value;
+      const closing_time = document.getElementById("closingTime").value;
+      const reminder_hours_before = Number(document.getElementById("reminderHoursBefore").value || 24);
+      const auto_reminder_enabled = document.getElementById("autoReminderEnabled").value === "true";
+      const open_days = Array.from(
+        document.querySelectorAll("#openDaysContainer input[type='checkbox']:checked")
+      ).map(cb => Number(cb.value));
+
+      if (!opening_time || !closing_time || opening_time >= closing_time) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = "يرجى التأكد من أن ساعة الفتح قبل ساعة الإغلاق.";
+        return;
+      }
+
+      if (open_days.length === 0) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = "يرجى اختيار يوم واحد على الأقل لفتح العيادة.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/set-hours`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clinic_id: currentClinicId,
+            opening_time,
+            closing_time,
+            open_days,
+            auto_reminder_enabled,
+            reminder_hours_before
+          })
+        });
+        const data = await res.json();
+        if (res.status === 402) {
+          await loadClinicSettings();
+          return;
+        }
+        if (!res.ok) throw new Error(data.detail || "تعذر حفظ الإعدادات");
+        fb.style.color = "var(--ok)";
+        fb.textContent = "✅ تم حفظ أيام وساعات العمل وإعدادات التذكير التلقائي.";
+      } catch (err) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = `❌ ${err.message}`;
+      }
+    }
+
+    async function submitManualPatient(e) {
+      e.preventDefault();
+      const fb = document.getElementById("manualFeedback");
+      const full_name = document.getElementById("manName").value.trim();
+      const phone = document.getElementById("manPhone").value.trim();
+      const service = document.getElementById("manService").value;
+      const dateVal = document.getElementById("manDate").value;
+      const timeVal = document.getElementById("manTime").value;
+      const allergies = document.getElementById("manAllergy").value.trim() || "لا يوجد";
+      const medical_notes = document.getElementById("manMedical").value.trim() || "لا يوجد";
+
+      const payload = {
+        clinic_id: currentClinicId,
+        full_name,
+        phone,
+        visited_before: "لا",
+        prev_visit_reason: "إضافة يدوية من الطبيب",
+        service,
+        medical_notes,
+        allergies,
+        appointment_date: `${dateVal} ${timeVal}`
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/patient-intake`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.status === 402) {
+          await loadClinicSettings();
+          return;
+        }
+        if (!res.ok) throw new Error(data.detail || "تعذر إضافة المريض");
+        fb.style.color = "var(--ok)";
+        fb.textContent = `✅ تمت إضافة (${full_name}) بنجاح إلى قائمة الانتظار.`;
+        document.getElementById("manName").value = "";
+        document.getElementById("manPhone").value = "";
+        document.getElementById("manAllergy").value = "";
+        document.getElementById("manMedical").value = "";
+        await loadPatients();
+      } catch (err) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = `⚠️ ${err.message}`;
+      }
+    }
+
+    function clearSelectedPatientState() {
+      selectedPatientId = null;
+      document.getElementById("overrideAllergy").value = "";
+      document.getElementById("overrideChronic").value = "";
+      document.getElementById("caseService").value = "";
+      document.getElementById("planNotes").value = "";
+      document.getElementById("xrayFindings").value = "";
+      document.getElementById("medicalAlertsBox").innerHTML =
+        `<div class="muted">لا يوجد مرضى نشطون في القائمة حالياً.</div>`;
+      document.getElementById("patientSessionsList").innerHTML =
+        `<div class="muted">لا توجد جلسات معروضة حالياً.</div>`;
+    }
+
+    async function loadPatients() {
+      const listEl = document.getElementById("sequenceList");
+      const statusEl = document.getElementById("connStatus");
+      try {
+        const res = await fetch(
+          `${API_BASE}/admin/appointments?clinic_id=${encodeURIComponent(currentClinicId)}`
+        );
+        if (!res.ok) throw new Error("HTTP error");
+        const data = await res.json();
+        const allPatients = data.appointments || [];
+        patients = allPatients.filter(p => String(p.status || "").trim().toLowerCase() !== "completed");
+
+        statusEl.textContent = `متصل بالعيادة (${currentClinicId}) — آخر تحديث: ${new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+
+        if (patients.length === 0) {
+          listEl.innerHTML = `<div class="muted">لا توجد مواعيد نشطة حالياً لهذه العيادة.</div>`;
+          clearSelectedPatientState();
+          return;
+        }
+
+        const stillExists = patients.some(p => p.id === selectedPatientId);
+        if (!stillExists) {
+          const inChair = patients.find(p => p.status === "in_chair");
+          selectedPatientId = inChair ? inChair.id : patients[0].id;
+        }
+
+        renderSequence();
+        await selectPatient(selectedPatientId);
+      } catch (_) {
+        listEl.innerHTML = `<div class="alert-box">تعذر الاتصال بـ ${API_BASE}. تأكد من تشغيل main2.py.</div>`;
+      }
+    }
+
+    function renderSequence() {
+      const listEl = document.getElementById("sequenceList");
+      listEl.innerHTML = patients.map((p, idx) => `
+        <div class="seq-item ${p.id === selectedPatientId ? "active" : ""}" onclick="selectPatient(${p.id})">
+          <div>
+            <strong>#${idx + 1} — ${p.full_name}</strong><br />
+            <span class="muted">${p.service || ""} • ${p.appointment_date || ""}</span>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+            ${statusBadge(p.status)}
+            ${reminderBadge(p.reminder_status)}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadPatientCareAndSessions(phone) {
+      const sessionsEl = document.getElementById("patientSessionsList");
+      if (!phone) return;
+      try {
+        const res = await fetch(
+          `${API_BASE}/admin/patient-care?clinic_id=${encodeURIComponent(currentClinicId)}&phone=${encodeURIComponent(phone)}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data.care_plan) {
+          if (data.care_plan.diagnosis_or_service) {
+            document.getElementById("caseService").value = data.care_plan.diagnosis_or_service;
+          }
+          if (data.care_plan.treatment_plan) {
+            document.getElementById("planNotes").value = data.care_plan.treatment_plan;
+          }
+          if (data.care_plan.xray_notes) {
+            document.getElementById("xrayFindings").value = data.care_plan.xray_notes;
+          }
+          if (data.care_plan.medication_notes) {
+            document.getElementById("medSymptoms").value = data.care_plan.medication_notes;
+          }
+        }
+
+        const sessions = data.sessions || [];
+        if (sessions.length === 0) {
+          sessionsEl.innerHTML = `<div class="muted">لا توجد جلسات سابقة مسجلة لهذا المريض بعد.</div>`;
+        } else {
+          sessionsEl.innerHTML = sessions.map(s => `
+            <div class="session-item">
+              <strong>الجلسة #${s.session_number}</strong> — <span>${s.session_date}</span><br />
+              <span>${s.procedure_summary}</span>
+              ${s.notes ? `<div class="muted">${s.notes}</div>` : ""}
+            </div>
+          `).join("");
+        }
+      } catch (_) {}
+    }
+
+    async function selectPatient(id) {
+      const p = patients.find(item => item.id === id);
+      if (!p) {
+        clearSelectedPatientState();
+        return;
+      }
+
+      selectedPatientId = p.id;
+      renderSequence();
+
+      document.getElementById("overrideAllergy").value = p.allergies || "";
+      document.getElementById("overrideChronic").value = p.medical_notes || "";
+      document.getElementById("caseService").value = p.service || "";
+      document.getElementById("planNotes").value = "";
+      document.getElementById("xrayFindings").value = "";
+      document.getElementById("carePlanFeedback").textContent = "";
+      document.getElementById("sessionFeedback").textContent = "";
+
+      renderMedicalBox(p.allergies, p.medical_notes, p.full_name);
+      await loadPatientCareAndSessions(p.phone);
+      runAllClinicalTools();
+    }
+
+    function getCurrentPatient() {
+      return patients.find(item => item.id === selectedPatientId) || null;
+    }
+
+    async function saveCarePlanToDb() {
+      const p = getCurrentPatient();
+      const fb = document.getElementById("carePlanFeedback");
+      if (!p) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = "يرجى اختيار مريض أولاً.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/patient-care/plan`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clinic_id: currentClinicId,
+            patient_phone: p.phone,
+            patient_name: p.full_name,
+            diagnosis_or_service: document.getElementById("caseService").value.trim(),
+            treatment_plan: document.getElementById("planNotes").value.trim(),
+            xray_notes: document.getElementById("xrayFindings").value.trim(),
+            medication_notes: document.getElementById("medSymptoms").value.trim()
+          })
+        });
+        const data = await res.json();
+        if (res.status === 402) {
+          await loadClinicSettings();
+          return;
+        }
+        if (!res.ok) throw new Error(data.detail || "تعذر حفظ خطة العلاج");
+        fb.style.color = "var(--ok)";
+        fb.textContent = `✅ تم حفظ خطة العلاج الخاصة بـ (${p.full_name}) في قاعدة البيانات.`;
+      } catch (err) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = `❌ ${err.message}`;
+      }
+    }
+
+    async function addNextSession() {
+      const p = getCurrentPatient();
+      const fb = document.getElementById("sessionFeedback");
+      if (!p) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = "يرجى اختيار مريض أولاً.";
+        return;
+      }
+
+      const rawDate = document.getElementById("nextSessionDate").value;
+      const procSummary = document.getElementById("nextSessionProc").value.trim();
+
+      if (!rawDate || !procSummary) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = "يرجى تحديد موعد الجلسة ووصف الإجراء.";
+        return;
+      }
+
+      const formattedDate = rawDate.replace("T", " ");
+
+      try {
+        const res = await fetch(`${API_BASE}/admin/patient-care/sessions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clinic_id: currentClinicId,
+            patient_phone: p.phone,
+            patient_name: p.full_name,
+            session_date: formattedDate,
+            procedure_summary: procSummary,
+            session_status: "scheduled",
+            notes: "جلسة متابعة محفوظة من لوحة الطبيب"
+          })
+        });
+        const data = await res.json();
+        if (res.status === 402) {
+          await loadClinicSettings();
+          return;
+        }
+        if (!res.ok) throw new Error(data.detail || "تعذر إضافة الجلسة");
+        fb.style.color = "var(--ok)";
+        fb.textContent = `✅ تمت إضافة الجلسة #${data.session_number} لسجل (${p.full_name}).`;
+        document.getElementById("nextSessionProc").value = "";
+        await loadPatientCareAndSessions(p.phone);
+      } catch (err) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = `❌ ${err.message}`;
+      }
+    }
+
+    function renderMedicalBox(allergyVal, chronicVal, patientName = "") {
+      const box = document.getElementById("medicalAlertsBox");
+      const hasAllergy = !isNone(allergyVal);
+      const hasChronic = !isNone(chronicVal);
+
+      let html = patientName ? `<div style="margin-bottom:8px;"><strong>المريض:</strong> ${patientName}</div>` : "";
+      if (hasAllergy) {
+        html += `<div class="alert-box">⚠️ حساسية: ${allergyVal}</div>`;
+      } else {
+        html += `<div class="ok-box">الحساسية: لا يوجد</div>`;
+      }
+
+      if (hasChronic) {
+        html += `<div class="warn-box">🩺 أمراض مزمنة / ملاحظات: ${chronicVal}</div>`;
+      } else {
+        html += `<div class="ok-box">الأمراض المزمنة والملاحظات: لا يوجد</div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function previewXray(event) {
+      const file = event.target.files[0];
+      const img = document.getElementById("xrayImg");
+      const empty = document.getElementById("xrayEmpty");
+      if (!file) {
+        img.style.display = "none";
+        empty.style.display = "block";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        img.src = e.target.result;
+        img.style.display = "block";
+        empty.style.display = "none";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildTreatmentPlan() {
+      const service = document.getElementById("caseService").value.trim();
+      const xray = document.getElementById("xrayFindings").value.trim();
+      const extra = document.getElementById("planNotes").value.trim();
+      const combined = `${service} ${xray} ${extra}`.toLowerCase();
+
+      const steps = [];
+      if (xray) steps.push(`ربط الملاحظات الشعاعية (${xray}) بالفحص السريري.`);
+      if (combined.includes("عصب") || combined.includes("جذور") || combined.includes("endo")) {
+        steps.push("تقييم الحالة اللبية والذروية وتطبيق التخدير والعزل.");
+        steps.push("تنظيف وتشكيل الأقنية الجذرية وتحديد طول العمل والإرواء.");
+        steps.push("حشو الأقنية وتحديد الترميم النهائي المناسب للسن.");
+      } else if (combined.includes("قلع") || combined.includes("خلع")) {
+        steps.push("تقييم جذور السن ومحيطه العظمي والتأكد من سلامة الإجراء.");
+        steps.push("إجراء القلع وفحص السنخ والإرقاء.");
+        steps.push("تحديد موعد المتابعة أو التعويض اللاحق.");
+      } else {
+        steps.push("توثيق التشخيص المبدئي وترتيب أولويات العلاج.");
+        steps.push("تنفيذ الإجراء العلاجي وضبط الإطباق أو الحواف.");
+        steps.push("متابعة الحالة وتحديد الموعد القادم عند الحاجة.");
+      }
+      if (service) steps.unshift(`الإجراء / التشخيص: ${service}`);
+      if (extra) steps.push(`خطة/ملاحظة مسجلة: ${extra}`);
+
+      const out = document.getElementById("treatmentPlanOutput");
+      out.className = "out-box";
+      out.innerHTML = `<ul>${steps.map(s => `<li>${s}</li>`).join("")}</ul>`;
+    }
+
+    function buildMedications() {
+      const allergy = document.getElementById("overrideAllergy").value.trim();
+      const chronic = document.getElementById("overrideChronic").value.trim();
+      const sym = document.getElementById("medSymptoms").value.trim();
+      const text = `${sym} ${chronic}`.toLowerCase();
+
+      renderMedicalBox(allergy, chronic);
+
+      const items = [];
+      if (!isNone(allergy)) {
+        items.push(`<strong>تنبيه حساسية:</strong> تجنب أي دواء أو مادة مرتبطة بـ (${allergy}).`);
+      }
+      if (!isNone(chronic)) {
+        items.push(`<strong>مراعاة الحالة الطبية:</strong> مراجعة ملاءمة الأدوية مع (${chronic}).`);
+      }
+      if (text.includes("ألم") || text.includes("الم")) {
+        items.push("تقييم ملاءمة مسكن الألم المناسب (مثل الإيبوبروفين أو الباراسيتامول) حسب الحالة.");
+      }
+      if (text.includes("لثة") || text.includes("مضمضة")) {
+        items.push("النظر في غسول فموي مناسب لفترة محددة حسب تقييم الأنسجة.");
+      }
+      items.push("تجنب صرف المضاد الحيوي دون مسوغ سريري واضح أو كبديل عن العلاج الموضعي.");
+
+      const out = document.getElementById("medicationsOutput");
+      out.className = "out-box";
+      out.innerHTML = `<ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
+    }
+
+    function runAllClinicalTools() {
+      buildTreatmentPlan();
+      buildMedications();
+    }
+
+    updateBookingLink();
+    loadClinicSettings();
+    loadPatients();
+    setInterval(loadPatients, 8000);
+  </script>
+</body>
+</html>
